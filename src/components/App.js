@@ -2,50 +2,91 @@ import React, { useState, useEffect, useMemo } from "react";
 import './../styles/App.css';
 
 const App = () => {
-  const [data, setData] = useState([]);
+  const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [userId, setUserId] = useState("");
 
-  const fetchData = () => {
-    return fetch("https://jsonplaceholder.typicode.com/posts")
+  const fetchPosts = () => {
+    setLoading(true);
+    setError(null);
+    
+    let url = "https://jsonplaceholder.typicode.com/posts";
+    if (userId) {
+      url += `?userId=${userId}`;
+    }
+    
+    return fetch(url)
       .then(response => {
         if (!response.ok) {
-          throw new Error("Failed to fetch");
+          throw new Error("Failed to fetch data");
         }
         return response.json();
       });
   };
 
-  const memoizedData = useMemo(() => {
-    setLoading(true);
-    return fetchData();
-  }, []);
-
-  useEffect(() => {
-    memoizedData
-      .then(result => {
-        setData(result);
+  useMemo(() => {
+    fetchPosts()
+      .then(data => {
+        setPosts(data);
         setLoading(false);
       })
       .catch(err => {
         setError(err.message);
         setLoading(false);
       });
-  }, [memoizedData]);
+  }, [userId]);
 
   return (
     <div className="App">
-      {loading && <div>Loading...</div>}
-      {error && <div>Error: {error}</div>}
+      <div style={{ marginBottom: "20px" }}>
+        <label>
+          Filter by User ID: 
+          <input
+            type="number"
+            value={userId}
+            onChange={(e) => setUserId(e.target.value)}
+            placeholder="Enter user ID (1-10)"
+            style={{ marginLeft: "10px", padding: "5px" }}
+          />
+        </label>
+      </div>
+
+      {loading && (
+        <div style={{ textAlign: "center", padding: "20px" }}>
+          <p>Loading posts...</p>
+        </div>
+      )}
+
+      {error && (
+        <div style={{ color: "red", textAlign: "center", padding: "20px" }}>
+          <p>Error: {error}</p>
+        </div>
+      )}
+
       {!loading && !error && (
-        <ul>
-          {data.map(item => (
-            <li key={item.id}>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </li>
-          ))}
-        </ul>
+        <div>
+          {posts.length === 0 && userId && (
+            <p>No posts found for User ID {userId}</p>
+          )}
+          <ul>
+            {posts.map(post => (
+              <li 
+                key={post.id} 
+                style={{ 
+                  padding: "10px",
+                }}
+              >
+                <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>
+                  {post.title}
+                </h4>
+                <p style={{ margin: 0, color: "#666" }}>
+                  {post.body}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
