@@ -5,18 +5,12 @@ const App = () => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [userId, setUserId] = useState("");
 
   const fetchPosts = () => {
     setLoading(true);
     setError(null);
     
-    let url = "https://jsonplaceholder.typicode.com/posts";
-    if (userId) {
-      url += `?userId=${userId}`;
-    }
-    
-    return fetch(url)
+    return fetch("https://jsonplaceholder.typicode.com/posts")
       .then(response => {
         if (!response.ok) {
           throw new Error("Failed to fetch data");
@@ -35,23 +29,10 @@ const App = () => {
         setError(err.message);
         setLoading(false);
       });
-  }, [userId]);
+  }, []);
 
   return (
     <div className="App">
-      <div style={{ marginBottom: "20px" }}>
-        <label>
-          Filter by User ID: 
-          <input
-            type="number"
-            value={userId}
-            onChange={(e) => setUserId(e.target.value)}
-            placeholder="Enter user ID (1-10)"
-            style={{ marginLeft: "10px", padding: "5px" }}
-          />
-        </label>
-      </div>
-
       {loading && (
         <div style={{ textAlign: "center", padding: "20px" }}>
           <p>Loading posts...</p>
@@ -66,9 +47,6 @@ const App = () => {
 
       {!loading && !error && (
         <div>
-          {posts.length === 0 && userId && (
-            <p>No posts found for User ID {userId}</p>
-          )}
           <ul>
             {posts.map(post => (
               <li 
